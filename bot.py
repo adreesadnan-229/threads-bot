@@ -252,6 +252,9 @@ def main():
 
     post = next((p for p in posts if p["date"] == today.isoformat()), None)
     if post is None:
+        if today < AI_START:
+            print(f"No post planned for {today}, and AI posts only start on {AI_START}. Nothing to do.")
+            return
         if not GEMINI_KEY:
             print(f"No post planned for {today} and no GEMINI_API_KEY set. Nothing to do.")
             return
