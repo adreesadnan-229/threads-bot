@@ -1,0 +1,28 @@
+name: Refresh Threads token
+
+# The Threads long-lived token expires after 60 days. This renews it twice a
+# month and saves the new one in the THREADS_ACCESS_TOKEN secret.
+# Needs a secret GH_PAT (a GitHub token allowed to edit this repo's secrets).
+on:
+  schedule:
+    - cron: "0 6 1,15 * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Refresh and save token
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          NEW=$(python bot.py --refresh-token)
+          echo "::add-mask::$NEW"
+          gh secret set THREADS_ACCESS_TOKEN --body "$NEW" --repo "${{ github.repository }}"
+          echo "Token refreshed."
