@@ -32,8 +32,13 @@ MAX_CHARS = 500
 
 # Public base URL where media/ is served (GitHub Pages of this repo).
 MEDIA_BASE_URL = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
-TOKEN = os.environ.get("THREADS_ACCESS_TOKEN", "")
-GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
+def secret(name):
+    """Read a secret, removing stray whitespace / BOM that Windows can add when saving it."""
+    return os.environ.get(name, "").replace("﻿", "").strip()
+
+
+TOKEN = secret("THREADS_ACCESS_TOKEN")
+GEMINI_KEY = secret("GEMINI_API_KEY")
 GEMINI_MODELS = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-flash-latest",
                               "gemini-flash-lite-latest"] if m]
 
