@@ -202,6 +202,9 @@ def main():
     print("---")
 
     if args.dry_run:
+        if TOKEN:
+            me = api("GET", "me", fields="id,username")
+            print(f"Token OK: connected to @{me['username']}")
         print("Dry run: nothing was posted.")
         return
     if not TOKEN:
