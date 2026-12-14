@@ -1,0 +1,100 @@
+{
+  "projects": [
+    {
+      "name": "Applied Intelligence",
+      "link": "applied-intel.ai",
+      "type": "Next.js website",
+      "client": "an AI solutions company",
+      "facts": "Premium black-and-gold website built from scratch, deployed on Vercel. Connected their domain without breaking their existing Google Workspace business email. Services shown clearly with pricing.",
+      "image": "applied-intel-desktop.png"
+    },
+    {
+      "name": "Repute Agent",
+      "link": "reputeagent.com",
+      "type": "multi-page agency website",
+      "client": "a digital marketing agency in Hackensack, New Jersey",
+      "facts": "Bold red-and-black site with the message 'Get Found. Get Trusted. Get Booked.' 13 services, case studies and legal pages, clear 'book a call' buttons, works well on mobile.",
+      "image": "reputeagent-com-desktop.png"
+    },
+    {
+      "name": "Repute Agent AI",
+      "link": "reputeagent.ai",
+      "type": "React app with an AI voice agent (Vapi)",
+      "client": "the same marketing agency",
+      "facts": "Visitors pick their industry (med spa, dentist, mortgage, coaching, auto dealer, insurance) and talk live to an AI receptionist in the browser. Shows how a business can answer calls 24/7.",
+      "image": "reputeagent-ai-desktop.png"
+    },
+    {
+      "name": "Seiretsu",
+      "link": "seiretsu-web.vercel.app",
+      "type": "website for a 5G mobile provider",
+      "client": "a telecom brand in Jamaica",
+      "facts": "Simple plan cards with a 'most popular' highlight, a plan comparison table and a 4-step switching flow (choose plan, get SIM, keep your number, go live).",
+      "image": "seiretsu-desktop.png"
+    },
+    {
+      "name": "Glassthetic",
+      "link": "glassthetic.com",
+      "type": "Shopify store",
+      "client": "an online eyewear brand",
+      "facts": "Men's, women's and caps collections, best-seller carousels and multi-currency checkout. Theme customized so it looks clean on phones.",
+      "image": "glassthetic.png"
+    },
+    {
+      "name": "Annarita Bride",
+      "link": "annaritabride.com",
+      "type": "WordPress website",
+      "client": "a luxury bridal gown boutique",
+      "facts": "Collection pages for gowns, fitting appointment booking, a store locator and trunk show event pages.",
+      "image": "annaritabride.png"
+    },
+    {
+      "name": "Wilson-Boss",
+      "link": "wilson-boss.com",
+      "type": "WordPress + WooCommerce website",
+      "client": "a digital marketing company",
+      "facts": "Consultation booking, digital products for sale, e-commerce services and online fee payment, all on one site.",
+      "image": "wilson-boss.png"
+    },
+    {
+      "name": "Van Tech Systems",
+      "link": "vantechsystems.tech",
+      "type": "Next.js website",
+      "client": "an AI and software agency",
+      "facts": "Multi-language company website with services, a work showcase and live chat.",
+      "image": "vantechsystems.png"
+    },
+    {
+      "name": "KT Travel",
+      "link": "kt-trave-js.vercel.app",
+      "type": "React web app",
+      "client": "a wedding and destination travel company",
+      "facts": "React web app with a custom sign-in experience, deployed on Vercel.",
+      "image": "kt-travel.png"
+    },
+    {
+      "name": "AD Movie",
+      "link": "ad-movie.vercel.app",
+      "type": "my own web app (installable PWA)",
+      "client": "a personal project",
+      "facts": "A free streaming-style app that shows the latest videos from 60+ official YouTube channels: dramas, movies, cartoons, cooking and shows. Series pages with full episode lists, 'continue watching', smart search, a kids mode, and it installs on a phone like an app. Updates itself automatically every few hours.",
+      "image": ""
+    },
+    {
+      "name": "AI Auto Poster",
+      "link": "",
+      "type": "custom WordPress plugin",
+      "client": "built for a client's blog",
+      "facts": "Turns keywords into daily SEO articles: researches Google results, writes with an AI prompt chain (Claude or OpenAI), creates images and publishes on a schedule automatically.",
+      "image": "ai-auto-poster.png"
+    },
+    {
+      "name": "Mithu TV automation",
+      "link": "youtube.com/channel/UCKevAJtQfkUQu1nKGFQT4Ug",
+      "type": "Python automation",
+      "client": "my own kids YouTube channel",
+      "facts": "A bot that writes, voices and edits short Urdu kids stories and uploads them to YouTube and Facebook on a daily schedule, with no manual work.",
+      "image": ""
+    }
+  ]
+}

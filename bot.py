@@ -18,7 +18,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -42,30 +42,28 @@ GEMINI_KEY = secret("GEMINI_API_KEY")
 GEMINI_MODELS = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-flash-latest",
                               "gemini-flash-lite-latest"] if m]
 
-PROFILE = """You write Threads posts for Muhammad Adrees, a web developer from Pakistan
-who builds websites and online stores for small businesses (WordPress/Elementor,
-Shopify, React/Next.js) and AI features (AI receptionist demos, AI automation).
-Portfolio: https://adreesadnan-229.github.io
-Real recent work you may mention (do not invent other projects, clients or numbers):
-- applied-intel.ai (premium site for an AI solutions company; domain connected, email kept working)
-- reputeagent.com (marketing agency site: "Get Found. Get Trusted. Get Booked.")
-- reputeagent.ai (live AI voice receptionist demo for 6 industries)
-- seiretsu-web.vercel.app (5G telecom plans site with comparison table and 4-step activation)
-Audience: small business owners in the USA/UK (coaches, salons, local services, Shopify sellers, startups)."""
+PROJECTS_FILE = ROOT / "projects.json"
+AI_START = date(2027, 1, 7)  # first day without a planned post
 
-THEMES = [
-    "a common website mistake that loses customers, and the fix",
-    "a Shopify store tip that increases sales",
-    "why a local business needs a website, not only Instagram",
-    "a quick checklist (4-5 points) for a good homepage",
-    "how AI (chatbot / AI receptionist / auto follow-up) helps a small business",
-    "a short 'client story' style post using one of the real projects",
-    "a free offer: comment your link for a free website check",
-    "landing page tips for someone launching a product",
-    "website speed and mobile-friendliness",
-    "a booking website for salons, coaches or clinics",
-    "a question to the audience to start a conversation about their business",
+PROFILE = """You are Muhammad Adrees writing your own Threads post. You are a web developer
+from Pakistan with 3+ years of experience. You build websites, online stores and web apps
+(WordPress/Elementor, WooCommerce, Shopify, React/Next.js) and AI automations for small
+businesses, mostly clients in the USA and UK. Portfolio: adreesadnan-229.github.io"""
+
+# One style per day; 7 styles x 12 projects never line up the same way for 84 days.
+STYLES = [
+    "Behind the scenes: say what you built and one decision you made while building it, and why.",
+    "Share one practical tip for business owners, using this project as your example.",
+    "Describe the problem the client needed solved and how the site handles it.",
+    "A short, honest reflection on what makes this kind of website work for a business.",
+    "Open with a genuine question to business owners related to this project, then briefly show it.",
+    "Explain one feature of this project in plain words and say what kind of business it would help.",
+    "Write it like a quick update from your work week: what you have been working on and what you like about it.",
 ]
+
+AI_WORDS = ("elevate, unlock, game-changer, seamless, seamlessly, delve, leverage, supercharge, "
+            "revolutionize, in today's digital world, look no further, take it to the next level, "
+            "here's the thing, let's dive in")
 
 
 def load_json(path, default):
@@ -140,20 +138,43 @@ def publish(post):
     return result["id"]
 
 
+def topic_for(project, n):
+    kind = (project["type"] + " " + project["name"]).lower()
+    if "shopify" in kind:
+        return "Shopify"
+    if "ai" in kind.split() or "automation" in kind or "voice" in kind:
+        return "AI"
+    return ["Web Design", "Web Development", "Small Business"][n % 3]
+
+
 def gemini_post(today, recent_texts):
-    theme = THEMES[today.toordinal() % len(THEMES)]
-    recent = "\n---\n".join(recent_texts[-8:]) or "(none)"
+    projects = load_json(PROJECTS_FILE, {"projects": []})["projects"]
+    n = max((today - AI_START).days, 0)
+    project = projects[n % len(projects)]
+    style = STYLES[n % len(STYLES)]
+    recent = "\n---\n".join(recent_texts[-6:]) or "(none)"
+    link_rule = (f"Include the link {project['link']} once, naturally in a sentence."
+                 if project["link"] else "This project has no public link; do not add one.")
     prompt = f"""{PROFILE}
 
-Write ONE new Threads post about: {theme}.
-Rules:
-- English, simple words, friendly and confident. Under 420 characters.
-- Start with a hook about the business owner's problem, then the solution.
-- Use a few emojis and short lines or bullet points.
-- End with a call to action: DM me "<ONE KEYWORD IN CAPS>" or comment for a free check.
-- Mention at most one real link from the list above, or none.
-- No hashtags. No fake numbers, results, reviews or client names.
-- Must be clearly different from these recent posts:
+Today's post is about this real project of yours:
+- Name: {project['name']}
+- What it is: {project['type']} for {project['client']}
+- Facts: {project['facts']}
+
+Approach: {style}
+
+How to write it:
+- Plain, professional English, first person, like a real developer talking to business owners.
+  Natural and a little conversational, not salesy. Use contractions (I'm, it's, don't).
+- 2 to 4 short paragraphs, between 200 and 380 characters in total.
+- No bullet lists. At most one emoji, and often none. No hashtags. Do not use the "—" dash.
+- Never use these words or phrases: {AI_WORDS}.
+- Only use the facts above. Do not invent numbers, results, dates, client names, quotes or events.
+- {link_rule}
+- End with a soft, natural invitation that is different each day, for example offering to help
+  someone with a similar site, or asking them to send a message. Do not use a "DM me KEYWORD" format.
+- The opening line must be different from these recent posts:
 {recent}
 
 Reply with ONLY the post text."""
@@ -165,8 +186,12 @@ Reply with ONLY the post text."""
                               json={"contents": [{"parts": [{"text": prompt}]}]})
             r.raise_for_status()
             text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
-            print(f"Post written by {model}")
-            return {"date": today.isoformat(), "topic": "Small Business", "media": [], "text": text, "ai": True}
+            text = text.replace(" — ", ", ").replace("—", ", ")
+            print(f"Post written by {model} | project: {project['name']} | style #{n % len(STYLES) + 1}")
+            image = project.get("image")
+            media = [image] if image and (ROOT / "media" / image).exists() else []
+            return {"date": today.isoformat(), "topic": topic_for(project, n), "media": media,
+                    "text": text, "ai": True}
         except (requests.RequestException, KeyError, IndexError) as e:
             print(f"{model} failed: {e}")
             last_error = e
