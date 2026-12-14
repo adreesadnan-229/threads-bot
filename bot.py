@@ -147,6 +147,23 @@ def topic_for(project, n):
     return ["Web Design", "Web Development", "Small Business"][n % 3]
 
 
+def check_post(text, project):
+    """Return a reason if the AI text is not safe to publish, else None."""
+    if len(text) < 150:
+        return f"too short ({len(text)} chars)"
+    if len(text) > MAX_CHARS:
+        return f"too long ({len(text)} chars)"
+    if project["link"] and project["link"].lower() not in text.lower():
+        return "project link missing"
+    if not text.rstrip().endswith((".", "!", "?", ")")):
+        return "looks cut off"
+    banned = [w.strip() for w in AI_WORDS.split(",")]
+    hit = next((w for w in banned if w and w in text.lower()), None)
+    if hit:
+        return f"uses '{hit}'"
+    return None
+
+
 def gemini_post(today, recent_texts):
     projects = load_json(PROJECTS_FILE, {"projects": []})["projects"]
     n = max((today - AI_START).days, 0)
@@ -179,14 +196,21 @@ How to write it:
 
 Reply with ONLY the post text."""
     last_error = None
-    for model in GEMINI_MODELS:
+    attempts = [m for m in GEMINI_MODELS for _ in range(2)]  # each model gets 2 tries
+    for model in attempts:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         try:
             r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, timeout=180,
                               json={"contents": [{"parts": [{"text": prompt}]}]})
             r.raise_for_status()
-            text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+            parts = r.json()["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts).strip().strip('"')
             text = text.replace(" — ", ", ").replace("—", ", ")
+            problem = check_post(text, project)
+            if problem:
+                print(f"{model} gave an unusable post ({problem}); trying again.")
+                last_error = problem
+                continue
             print(f"Post written by {model} | project: {project['name']} | style #{n % len(STYLES) + 1}")
             image = project.get("image")
             media = [image] if image and (ROOT / "media" / image).exists() else []
