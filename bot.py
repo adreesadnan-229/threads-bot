@@ -34,7 +34,8 @@ MAX_CHARS = 500
 MEDIA_BASE_URL = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 TOKEN = os.environ.get("THREADS_ACCESS_TOKEN", "")
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODELS = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-flash-latest",
+                              "gemini-flash-lite-latest"] if m]
 
 PROFILE = """You write Threads posts for Muhammad Adrees, a web developer from Pakistan
 who builds websites and online stores for small businesses (WordPress/Elementor,
@@ -151,12 +152,20 @@ Rules:
 {recent}
 
 Reply with ONLY the post text."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    r = requests.post(url, params={"key": GEMINI_KEY}, timeout=90,
-                      json={"contents": [{"parts": [{"text": prompt}]}]})
-    r.raise_for_status()
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
-    return {"date": today.isoformat(), "topic": "Small Business", "media": [], "text": text, "ai": True}
+    last_error = None
+    for model in GEMINI_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, timeout=180,
+                              json={"contents": [{"parts": [{"text": prompt}]}]})
+            r.raise_for_status()
+            text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+            print(f"Post written by {model}")
+            return {"date": today.isoformat(), "topic": "Small Business", "media": [], "text": text, "ai": True}
+        except (requests.RequestException, KeyError, IndexError) as e:
+            print(f"{model} failed: {e}")
+            last_error = e
+    raise RuntimeError(f"All Gemini models failed: {last_error}")
 
 
 def refresh_token():
