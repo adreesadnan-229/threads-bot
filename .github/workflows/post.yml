@@ -3,7 +3,7 @@ name: Daily Threads post
 on:
   schedule:
     # 15:00 UTC = 8:00 PM Pakistan time (GitHub may start a few minutes late)
-    - cron: "0 15 * * *"
+    - cron: "23 14 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
